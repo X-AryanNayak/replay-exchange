@@ -1,0 +1,299 @@
+{
+  "schema-version": 1,
+  "validators": [
+    "instrument_status",
+    "lot_and_tick",
+    "price_band",
+    "compat_matrix",
+    "cl_ord_id"
+  ],
+  "profiles": [
+    {
+      "id": "handler_new_order",
+      "when": {
+        "msg-type": [
+          "D"
+        ]
+      },
+      "use": [
+        "handler_new_order"
+      ]
+    },
+    {
+      "id": "handler_replace",
+      "when": {
+        "msg-type": [
+          "G"
+        ]
+      },
+      "use": [
+        "handler_replace"
+      ]
+    },
+    {
+      "id": "handler_cancel",
+      "when": {
+        "msg-type": [
+          "F"
+        ]
+      },
+      "use": [
+        "handler_cancel"
+      ]
+    },
+    {
+      "id": "handler_status",
+      "when": {
+        "msg-type": [
+          "H"
+        ]
+      },
+      "use": [
+        "handler_status"
+      ]
+    },
+    {
+      "id": "handler_dont_know_trade",
+      "when": {
+        "msg-type": [
+          "Q"
+        ]
+      },
+      "use": [
+        "handler_dont_know_trade"
+      ]
+    },
+    {
+      "id": "pricing_market",
+      "when": {
+        "ord-type": [
+          "1"
+        ]
+      },
+      "use": [
+        "pricing_market"
+      ]
+    },
+    {
+      "id": "pricing_limit",
+      "when": {
+        "ord-type": [
+          "2"
+        ]
+      },
+      "use": [
+        "pricing_limit"
+      ]
+    },
+    {
+      "id": "pricing_stop_market",
+      "when": {
+        "ord-type": [
+          "3"
+        ]
+      },
+      "use": [
+        "pricing_stop_market"
+      ]
+    },
+    {
+      "id": "pricing_stop_limit",
+      "when": {
+        "ord-type": [
+          "4"
+        ]
+      },
+      "use": [
+        "pricing_stop_limit"
+      ]
+    },
+    {
+      "id": "pricing_limit_or_better",
+      "when": {
+        "ord-type": [
+          "7"
+        ]
+      },
+      "use": [
+        "pricing_limit_or_better"
+      ]
+    },
+    {
+      "id": "pricing_mit",
+      "when": {
+        "ord-type": [
+          "J"
+        ]
+      },
+      "use": [
+        "pricing_mit"
+      ]
+    },
+    {
+      "id": "pricing_market_to_limit",
+      "when": {
+        "ord-type": [
+          "K"
+        ]
+      },
+      "use": [
+        "pricing_market_to_limit"
+      ]
+    },
+    {
+      "id": "pricing_pegged",
+      "when": {
+        "ord-type": [
+          "P"
+        ]
+      },
+      "use": [
+        "pricing_pegged"
+      ]
+    },
+    {
+      "id": "tif_day",
+      "when": {
+        "tif": [
+          "0"
+        ]
+      },
+      "use": [
+        "tif_day"
+      ]
+    },
+    {
+      "id": "tif_gtc",
+      "when": {
+        "tif": [
+          "1"
+        ]
+      },
+      "use": [
+        "tif_gtc"
+      ]
+    },
+    {
+      "id": "tif_gtd",
+      "when": {
+        "tif": [
+          "6"
+        ]
+      },
+      "use": [
+        "tif_gtd"
+      ]
+    },
+    {
+      "id": "post_only",
+      "when": {
+        "exec-inst": [
+          "6"
+        ]
+      },
+      "use": [
+        "post_only"
+      ]
+    },
+    {
+      "id": "all_or_none",
+      "when": {
+        "exec-inst": [
+          "G"
+        ]
+      },
+      "use": [
+        "all_or_none"
+      ]
+    },
+    {
+      "id": "cancel_if_not_best",
+      "when": {
+        "exec-inst": [
+          "Z"
+        ]
+      },
+      "use": [
+        "cancel_if_not_best"
+      ]
+    },
+    {
+      "id": "cancel_on_disconnect",
+      "when": {
+        "exec-inst": [
+          "Q"
+        ]
+      },
+      "use": [
+        "cancel_on_disconnect"
+      ]
+    },
+    {
+      "id": "cancel_on_halt",
+      "when": {
+        "exec-inst": [
+          "K"
+        ]
+      },
+      "use": [
+        "cancel_on_halt"
+      ]
+    },
+    {
+      "id": "iceberg",
+      "when": {
+        "present": [
+          "max-floor"
+        ]
+      },
+      "use": [
+        "iceberg"
+      ]
+    },
+    {
+      "id": "minimum_quantity",
+      "when": {
+        "present": [
+          "min-qty"
+        ]
+      },
+      "use": [
+        "minimum_quantity"
+      ]
+    },
+    {
+      "id": "match_price_time",
+      "when": {
+        "msg-type": [
+          "D",
+          "G"
+        ]
+      },
+      "use": [
+        "match_price_time"
+      ]
+    },
+    {
+      "id": "tif_ioc",
+      "when": {
+        "tif": [
+          "3"
+        ]
+      },
+      "use": [
+        "tif_ioc"
+      ]
+    },
+    {
+      "id": "tif_fok",
+      "when": {
+        "tif": [
+          "4"
+        ]
+      },
+      "use": [
+        "tif_fok"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+package com.replayexchange.matchingengine.service.workflow.behavior;
+
+import com.replayexchange.common.codec.OptionalOrderFields;
+import com.replayexchange.matchingengine.service.workflow.BehaviorCategory;
+import com.replayexchange.matchingengine.service.workflow.OrderLifecycleBehavior;
+import com.replayexchange.matchingengine.service.workflow.OrderProcessingContext;
+import com.replayexchange.matchingengine.service.workflow.ProcessingStage;
+import org.springframework.stereotype.Component;
+
+/**
+ * Rest eligible residuals across end-of-day until explicit cancellation or coordinated run reset.
+ */
+@Component
+public final class GoodUntilCancelledPolicy implements OrderLifecycleBehavior {
+  /**
+   * Stable extension identity.
+   *
+   * @return YAML registration
+   */
+  public String id() {
+    return "tif_gtc";
+  }
+
+  /**
+   * Declare the composition role.
+   *
+   * @return exclusive slot or shared constraint
+   */
+  public BehaviorCategory slot() {
+    return BehaviorCategory.TIME_IN_FORCE;
+  }
+
+  /**
+   * Apply only this behavior's stage; all book changes use the matching kernel's
+   * invariant-preserving operations.
+   *
+   * @param stage ordered execution stage
+   * @param context current command
+   */
+  public void run(ProcessingStage stage, OrderProcessingContext context) {
+    if (stage == ProcessingStage.RESIDUAL) context.engine.rest(context);
+  }
+
+  /**
+   * Validate this workflow before admission.
+   *
+   * @param context command
+   * @return canonical reason or zero
+   */
+  public int validate(OrderProcessingContext context) {
+    return !context.has(OptionalOrderFields.EXPIRY) ? 0 : 11;
+  }
+}

@@ -1,0 +1,7 @@
+server:
+  address: 127.0.0.1
+  port: 8083
+replay-exchange:
+  config-dir: config
+  verification-store-dir: ../runtime/verification-fix
+  inspection-url: http://127.0.0.1:8082

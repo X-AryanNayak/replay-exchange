@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+  port: 8084
+spring:
+  threads.virtual.enabled: true
+replay-exchange:
+  config-dir: ${REPLAY_EXCHANGE_CONFIG_DIR:config}
+  shm-dir: ${REPLAY_EXCHANGE_SHM_DIR:shm}
+  fix-store-dir: ${REPLAY_EXCHANGE_FIX_STORE_DIR:../runtime/fix-store}

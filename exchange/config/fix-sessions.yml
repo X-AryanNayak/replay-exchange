@@ -1,0 +1,8 @@
+schema-version: 1
+fix:
+  port: 9876
+  sessions:
+    - {id: 1, name: Sa, sender-comp-id: SA, target-comp-id: REPLAY_EXCHANGE, fix-version: '4.4', heartbeat-s: 30, accounts: [ACC1], stp-policy: CANCEL_NEWEST}
+    - {id: 2, name: Re, sender-comp-id: RE, target-comp-id: REPLAY_EXCHANGE, fix-version: '4.2', heartbeat-s: 30, accounts: [ACC2], stp-policy: CANCEL_NEWEST}
+    - {id: 3, name: Ga, sender-comp-id: GA, target-comp-id: REPLAY_EXCHANGE, fix-version: '4.4', heartbeat-s: 30, accounts: [ACC3], stp-policy: CANCEL_NEWEST}
+    - {id: 4, name: Ma, sender-comp-id: MA, target-comp-id: REPLAY_EXCHANGE, fix-version: '4.2', heartbeat-s: 30, accounts: [ACC4], stp-policy: CANCEL_NEWEST}

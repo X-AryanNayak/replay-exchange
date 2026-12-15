@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  threads.virtual.enabled: true
+  servlet.multipart:
+    max-file-size: 10MB
+    max-request-size: 12MB
+replay-exchange:
+  shm-dir: ${REPLAY_EXCHANGE_SHM_DIR:shm}
+  config-dir: ${REPLAY_EXCHANGE_CONFIG_DIR:config}
+  yahoo-url: http://127.0.0.1:8001
+  export-dir: ${REPLAY_EXCHANGE_EXPORT_DIR:exports}
+  is-manual-clock: false
+management.endpoints.web.exposure.include: health,info

@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+  port: 8081
+spring.threads.virtual.enabled: true
+replay-exchange:
+  shm-dir: ${REPLAY_EXCHANGE_SHM_DIR:shm}
+  config-dir: ${REPLAY_EXCHANGE_CONFIG_DIR:config}
+  allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
+management.endpoints.web.exposure.include: health,info

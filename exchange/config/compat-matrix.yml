@@ -1,0 +1,346 @@
+{
+  "schema-version": 1,
+  "default": "REJECT",
+  "continuous-tifs": [
+    "0",
+    "1",
+    "3",
+    "4",
+    "6"
+  ],
+  "rows": [
+    {
+      "ord-type": "1",
+      "tifs": [
+        "0",
+        "3",
+        "4"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "2",
+      "tifs": [
+        "0",
+        "1",
+        "3",
+        "4",
+        "6"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "3",
+      "tifs": [
+        "0",
+        "1",
+        "6"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "4",
+      "tifs": [
+        "0",
+        "1",
+        "6"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "7",
+      "tifs": [
+        "0",
+        "1",
+        "3",
+        "4",
+        "6"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "J",
+      "tifs": [
+        "0",
+        "1",
+        "6"
+      ],
+      "versions": [
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "K",
+      "tifs": [
+        "0",
+        "1",
+        "6"
+      ],
+      "versions": [
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "P",
+      "tifs": [
+        "0",
+        "1",
+        "3",
+        "4",
+        "6"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": true
+    },
+    {
+      "ord-type": "5",
+      "tifs": [
+        "0"
+      ],
+      "versions": [
+        "4.2"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": false,
+      "reason": "Auction implementation required"
+    },
+    {
+      "ord-type": "A",
+      "tifs": [
+        "0"
+      ],
+      "versions": [
+        "4.2"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": false,
+      "reason": "Auction implementation required"
+    },
+    {
+      "ord-type": "B",
+      "tifs": [
+        "0"
+      ],
+      "versions": [
+        "4.2"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": false,
+      "reason": "Auction implementation required"
+    },
+    {
+      "ord-type": "I",
+      "tifs": [
+        "0"
+      ],
+      "versions": [
+        "4.2",
+        "4.4"
+      ],
+      "segments": [
+        "CASH",
+        "FUT",
+        "OPT"
+      ],
+      "enabled": false,
+      "reason": "Auction implementation required"
+    }
+  ],
+  "modifiers": {
+    "post-only": {
+      "ord-types": [
+        "2",
+        "P"
+      ],
+      "tifs": [
+        "0",
+        "1",
+        "6"
+      ]
+    },
+    "max-floor": {
+      "ord-types": [
+        "2",
+        "4"
+      ],
+      "tifs": [
+        "0",
+        "1",
+        "6"
+      ],
+      "segments": [
+        "CASH"
+      ],
+      "minimum-percent": 10,
+      "excludes": [
+        "G"
+      ]
+    },
+    "all-or-none": {
+      "excluded-tifs": [
+        "2",
+        "3",
+        "4",
+        "7"
+      ],
+      "excludes-fields": [
+        "max-floor",
+        "min-qty"
+      ]
+    },
+    "min-qty": {
+      "excluded-tifs": [
+        "2",
+        "4",
+        "7"
+      ],
+      "excludes": [
+        "G"
+      ]
+    },
+    "peg": {
+      "exactly-one": [
+        "L",
+        "M",
+        "O",
+        "P",
+        "R",
+        "W",
+        "a",
+        "d"
+      ]
+    },
+    "exec-inst": {
+      "supported": [
+        "6",
+        "G",
+        "Z",
+        "A",
+        "B",
+        "b",
+        "c",
+        "J",
+        "K",
+        "Q",
+        "L",
+        "M",
+        "O",
+        "P",
+        "R",
+        "W",
+        "a",
+        "d"
+      ],
+      "stored-no-op": [
+        "E",
+        "F",
+        "H"
+      ],
+      "v44-only": [
+        "b",
+        "c",
+        "W",
+        "a",
+        "d"
+      ],
+      "admin-only": [
+        "c"
+      ],
+      "mutually-exclusive": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "J",
+          "K"
+        ]
+      ],
+      "default": "REJECT"
+    },
+    "trailing-peg": {
+      "excluded-tifs": [
+        "3",
+        "4"
+      ],
+      "reason": "A future trigger cannot satisfy an immediate-only lifetime"
+    }
+  }
+}

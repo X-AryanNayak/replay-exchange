@@ -1,0 +1,73 @@
+{
+  "schema-version": 1,
+  "reasons": {
+    "EXCHANGE_OPTION": {
+      "fix42": 0,
+      "fix44": 0
+    },
+    "UNKNOWN_SYMBOL": {
+      "fix42": 1,
+      "fix44": 1
+    },
+    "EXCHANGE_CLOSED": {
+      "fix42": 2,
+      "fix44": 2
+    },
+    "LIMIT_EXCEEDED": {
+      "fix42": 3,
+      "fix44": 3
+    },
+    "TOO_LATE": {
+      "fix42": 4,
+      "fix44": 4
+    },
+    "UNKNOWN_ORDER": {
+      "fix42": 5,
+      "fix44": 5
+    },
+    "DUPLICATE_ORDER": {
+      "fix42": 6,
+      "fix44": 6
+    },
+    "DUPLICATE_VERBAL": {
+      "fix42": 7,
+      "fix44": 7
+    },
+    "STALE_ORDER": {
+      "fix42": 8,
+      "fix44": 8
+    },
+    "TRADE_ALONG": {
+      "fix42": 0,
+      "fix44": 9
+    },
+    "INVALID_INVESTOR": {
+      "fix42": 0,
+      "fix44": 10
+    },
+    "UNSUPPORTED": {
+      "fix42": 0,
+      "fix44": 11
+    },
+    "SURVEILLANCE": {
+      "fix42": 0,
+      "fix44": 12
+    },
+    "INCORRECT_QUANTITY": {
+      "fix42": 0,
+      "fix44": 13
+    },
+    "INCORRECT_ALLOCATION": {
+      "fix42": 0,
+      "fix44": 14
+    },
+    "UNKNOWN_ACCOUNT": {
+      "fix42": 0,
+      "fix44": 15
+    },
+    "OTHER": {
+      "fix42": 0,
+      "fix44": 99
+    }
+  }
+}

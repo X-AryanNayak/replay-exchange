@@ -1,0 +1,12 @@
+schema-version: 1
+presets:
+  Stable: {sigma: 2, kappa: 0.9, lambda: 6, p_marketable: 0.05, mm_levels: 12, mm_spacing_ticks: 1, size_mean: 4, size_sigma: 0.3, cancel_rate: 0.1}
+  Normal: {sigma: 8, kappa: 0.7, lambda: 30, p_marketable: 0.15, mm_levels: 10, mm_spacing_ticks: 1, size_mean: 4, size_sigma: 0.5, cancel_rate: 0.2}
+  Volatile: {sigma: 20, kappa: 0.4, lambda: 60, p_marketable: 0.3, mm_levels: 8, mm_spacing_ticks: 2, size_mean: 4, size_sigma: 0.8, cancel_rate: 0.4}
+  Wild: {sigma: 40, kappa: 0.2, lambda: 120, p_marketable: 0.45, mm_levels: 6, mm_spacing_ticks: 4, size_mean: 4, size_sigma: 1.0, cancel_rate: 0.6}
+anchor: {lead_s: 10, tolerance_s: 3, slices: 4}
+events:
+  duration_s: 900
+  pin_interval_s: 15
+  circuit: {ramp_fraction: 0.45, hold_end_fraction: 0.55}
+  rally: {ramp_fraction: 0.20, hold_end_fraction: 0.30}
