@@ -1,6 +1,8 @@
 import { Button } from "./ui";
+/** Number of matching records per dashboard page. */
 export const dashboardPageSize = 25;
 
+/** Display one-based page numbers while passing zero-based indices to the caller. */
 export function Pagination({
   label,
   count,

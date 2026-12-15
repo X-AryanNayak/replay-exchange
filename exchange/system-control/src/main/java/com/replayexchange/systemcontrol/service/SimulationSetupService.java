@@ -49,7 +49,8 @@ public class SimulationSetupService {
   }
 
   /** One setup row: editable metadata plus a data source reference. */
-  public record Selection(TradingInstrument instrument, String source, String reference, LocalDate day) {
+  public record Selection(
+      TradingInstrument instrument, String source, String reference, LocalDate day) {
     /** Preserve callers that use the run date as their source date. */
     public Selection(TradingInstrument instrument, String source, String reference) {
       this(instrument, source, reference, null);
@@ -141,7 +142,8 @@ public class SimulationSetupService {
         if (selection.source().equals("YAHOO")
             && (instrument.segment() != Segment.CASH
                 || !catalogue.isReference(instrument.symbol(), selection.reference())))
-          throw new IllegalArgumentException("Yahoo requires an NSE CM catalogue instrument with EQ in its master symbol and its matching provider reference");
+          throw new IllegalArgumentException(
+              "Yahoo requires an NSE CM catalogue instrument with EQ in its master symbol and its matching provider reference");
         LocalDate sourceDay = selection.day() == null ? request.day() : selection.day();
         var loaded =
             source.load(
@@ -167,12 +169,26 @@ public class SimulationSetupService {
                 : loaded.prevClose() != null ? loaded.prevClose() : loaded.candles().getFirst().o();
         List<HistoricalCandle> selected = new ArrayList<>();
         for (var sourceCandle : loaded.candles()) {
-          // Preserve source time-of-day while aligning independently dated instruments to the run clock.
-          long alignedTime = request.day().atTime(Instant.ofEpochMilli(sourceCandle.ts())
-              .atZone(ZoneId.of("Asia/Kolkata")).toLocalTime())
-              .atZone(ZoneId.of("Asia/Kolkata")).toInstant().toEpochMilli();
-          var candle = new HistoricalCandle(alignedTime, sourceCandle.o(), sourceCandle.h(),
-              sourceCandle.l(), sourceCandle.c(), sourceCandle.v());
+          // Preserve source time-of-day while aligning independently dated instruments to the run
+          // clock.
+          long alignedTime =
+              request
+                  .day()
+                  .atTime(
+                      Instant.ofEpochMilli(sourceCandle.ts())
+                          .atZone(ZoneId.of("Asia/Kolkata"))
+                          .toLocalTime())
+                  .atZone(ZoneId.of("Asia/Kolkata"))
+                  .toInstant()
+                  .toEpochMilli();
+          var candle =
+              new HistoricalCandle(
+                  alignedTime,
+                  sourceCandle.o(),
+                  sourceCandle.h(),
+                  sourceCandle.l(),
+                  sourceCandle.c(),
+                  sourceCandle.v());
           if (request.windowStart() != null && candle.ts() < start) reference = candle.c();
           if (request.windowStart() == null || (candle.ts() >= start && candle.ts() < end))
             selected.add(candle);
@@ -189,8 +205,15 @@ public class SimulationSetupService {
           if (expected != end) throw new IllegalArgumentException("Missing candles at window end");
         } else {
           start = Math.min(start, selected.getFirst().ts());
-          end = Math.min(request.day().atTime(15, 30).atZone(ZoneId.of("Asia/Kolkata")).toInstant().toEpochMilli(),
-              Math.max(end, selected.getLast().ts() + interval));
+          end =
+              Math.min(
+                  request
+                      .day()
+                      .atTime(15, 30)
+                      .atZone(ZoneId.of("Asia/Kolkata"))
+                      .toInstant()
+                      .toEpochMilli(),
+                  Math.max(end, selected.getLast().ts() + interval));
         }
         var selectedSeries = new HistoricalReplay.Series(instrument, selected, reference);
         PriceBand.forSeries(selectedSeries);

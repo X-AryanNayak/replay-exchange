@@ -36,7 +36,9 @@ public class SetupController {
     this.simulationScheduler = simulationScheduler;
   }
 
-  /** Fetch only NSE cash-market holidays; cache successful responses for six hours.
+  /**
+   * Fetch only NSE cash-market holidays; cache successful responses for six hours.
+   *
    * @return ISO dates from the CM section, excluding derivative calendars
    */
   @GetMapping("/setup/holidays")
@@ -143,11 +145,15 @@ public class SetupController {
     return simulationScheduler.runConfiguration();
   }
 
-  /** Return the only symbols allowed for manual and algorithmic trading in the active run.
+  /**
+   * Return the only symbols allowed for manual and algorithmic trading in the active run.
+   *
    * @return atomically captured instruments and simulation clock
    */
   @GetMapping("/run/trading-context")
-  public Object tradingContext() { return simulationScheduler.tradingContext(); }
+  public Object tradingContext() {
+    return simulationScheduler.tradingContext();
+  }
 
   /**
    * Reset a completed run through the engine handshake.

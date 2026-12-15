@@ -49,6 +49,7 @@ public final class TradingService implements AutoCloseable {
     }
   }
 
+  /** Parent order and simulation time window with an exclusive end. */
   public record TwapRequest(TradingOrder order, long start, long end) {}
 
   /**
@@ -63,8 +64,15 @@ public final class TradingService implements AutoCloseable {
     this(verification, controlUrl, configDirectory, true);
   }
 
-  /** Create a service with optional automatic ticking so submission tests can advance simulated time exactly. */
-  TradingService(OrderVerificationService verification, String controlUrl, String configDirectory, boolean shouldSchedule)
+  /**
+   * Create a service with optional automatic ticking so submission tests can advance simulated time
+   * exactly.
+   */
+  TradingService(
+      OrderVerificationService verification,
+      String controlUrl,
+      String configDirectory,
+      boolean shouldSchedule)
       throws java.io.IOException {
     this.verification = verification;
     this.controlUrl = controlUrl;
@@ -73,7 +81,8 @@ public final class TradingService implements AutoCloseable {
                 java.nio.file.Path.of(configDirectory))
             .read("compat-matrix.yml")
             .path("rows");
-    if (shouldSchedule) scheduler.scheduleWithFixedDelay(this::tick, 250, 250, TimeUnit.MILLISECONDS);
+    if (shouldSchedule)
+      scheduler.scheduleWithFixedDelay(this::tick, 250, 250, TimeUnit.MILLISECONDS);
   }
 
   /** Publish enabled combinations so the UI and preflight share the exchange's configuration. */
@@ -285,6 +294,7 @@ public final class TradingService implements AutoCloseable {
     if (Set.of("SCHEDULED", "RUNNING").contains(job.status)) job.status = "STOPPED";
   }
 
+  /** Return snapshots of all jobs while holding the scheduler lock. */
   public synchronized List<Map<String, Object>> jobs() {
     return jobs.values().stream().map(Job::snapshot).toList();
   }
@@ -367,6 +377,7 @@ public final class TradingService implements AutoCloseable {
     }
   }
 
+  /** Stop the scheduler and close the HTTP client. */
   @PreDestroy
   public void close() {
     scheduler.shutdownNow();

@@ -8,7 +8,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      "/api/trading": { target: process.env.VERIFICATION_URL ?? "http://127.0.0.1:8083" },
+      "/api/trading": {
+        target: process.env.VERIFICATION_URL ?? "http://127.0.0.1:8083",
+      },
       "/api/verification": {
         target: process.env.VERIFICATION_URL ?? "http://127.0.0.1:8083",
       },

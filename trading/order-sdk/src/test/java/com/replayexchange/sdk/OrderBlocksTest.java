@@ -23,7 +23,8 @@ class OrderBlocksTest {
   @Test
   void dayRequestsUseCorrectQuantityPriceAndLifetimeTags() {
     var market = request("market", PriceAxis.market(), LifetimeAxis.day()).tags();
-    var limit = request("limit", PriceAxis.limit(new BigDecimal("100.05")), LifetimeAxis.day()).tags();
+    var limit =
+        request("limit", PriceAxis.limit(new BigDecimal("100.05")), LifetimeAxis.day()).tags();
     for (var tags : List.of(market, limit)) {
       assertEquals("25", tags.get(38));
       assertEquals("0", tags.get(59));

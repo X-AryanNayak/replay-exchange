@@ -276,9 +276,9 @@ try:
         fok = wait_for(18081, "/api/fix/search?q=PROBE-3", lambda data: len(data) == 1)[
             0
         ]
-        assert fok["state"]["cumQty"] == 0 and fok["state"]["ordStatus"] == ord(
-            "4"
-        ), fok
+        assert fok["state"]["cumQty"] == 0 and fok["state"]["ordStatus"] == ord("4"), (
+            fok
+        )
         filled = wait_for(
             18081, "/api/fix/search?q=PROBE-4", lambda data: len(data) == 1
         )[0]

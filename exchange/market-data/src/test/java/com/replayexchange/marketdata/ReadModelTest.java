@@ -80,17 +80,23 @@ class ReadModelTest {
     var store = new OrderHistoryStore();
     var mapper = new ObjectMapper();
     store.accept(trade(1, 10, 100, 10000, 1000));
-    store.metadata(mapper.readTree("""
+    store.metadata(
+        mapper.readTree(
+            """
       {"kind":"order","messageType":"D","orderId":10,"clOrdId":"new","price":10005,"stopPrice":9995,"execInst":"6","ordType":"4","tif":"1","qty":"100"}
       """));
-    store.metadata(mapper.readTree("""
+    store.metadata(
+        mapper.readTree(
+            """
       {"kind":"order","messageType":"H","orderId":10,"clOrdId":"new"}
       """));
     var retained = store.search("10").getFirst().metadata();
     assertEquals(10005, retained.path("price").asLong());
     assertEquals("1", retained.path("tif").asText());
     assertEquals("6", retained.path("execInst").asText());
-    store.metadata(mapper.readTree("""
+    store.metadata(
+        mapper.readTree(
+            """
       {"kind":"order","messageType":"G","orderId":10,"clOrdId":"replacement","origClOrdId":"new","ordType":"1","qty":"100"}
       """));
     var changed = store.search("new").getFirst().metadata();

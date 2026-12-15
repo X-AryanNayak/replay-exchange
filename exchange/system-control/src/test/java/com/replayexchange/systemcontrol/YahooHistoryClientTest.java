@@ -49,11 +49,16 @@ class YahooHistoryClientTest {
       }
     }
   }
-  @Test void rejectsBseAndIndicesBeforeProviderAccess() {
-    var client = new YahooHistoryClient("http://127.0.0.1:1", new ObjectMapper());
-    for (String reference : new String[]{"532540.BO", "^NSEI", "TCS.NS"})
-      assertTrue(assertThrows(IllegalArgumentException.class,
-          () -> client.load(new SourceRequest(reference, LocalDate.of(2026,12,4),5))).getMessage().contains("NSE CM"));
-  }
 
+  @Test
+  void rejectsBseAndIndicesBeforeProviderAccess() {
+    var client = new YahooHistoryClient("http://127.0.0.1:1", new ObjectMapper());
+    for (String reference : new String[] {"532540.BO", "^NSEI", "TCS.NS"})
+      assertTrue(
+          assertThrows(
+                  IllegalArgumentException.class,
+                  () -> client.load(new SourceRequest(reference, LocalDate.of(2026, 12, 4), 5)))
+              .getMessage()
+              .contains("NSE CM"));
+  }
 }

@@ -55,11 +55,16 @@ public class OrderHistoryStore {
     eventsByOrderId.computeIfAbsent(orderId, ignored -> new ArrayList<>()).add(metadata.deepCopy());
     if (metadata.path("kind").asText().equals("order")) {
       var prior = metadataByOrderId.get(orderId);
-      // Cancel/status messages omit price rules; they must not erase the accepted order description.
+      // Cancel/status messages omit price rules; they must not erase the accepted order
+      // description.
       boolean isDescription = Set.of("D", "G").contains(metadata.path("messageType").asText());
-      var merged = prior != null && !isDescription ? (com.fasterxml.jackson.databind.node.ObjectNode) prior.deepCopy()
-          : com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
-      metadata.fields().forEachRemaining(field -> merged.set(field.getKey(), field.getValue().deepCopy()));
+      var merged =
+          prior != null && !isDescription
+              ? (com.fasterxml.jackson.databind.node.ObjectNode) prior.deepCopy()
+              : com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+      metadata
+          .fields()
+          .forEachRemaining(field -> merged.set(field.getKey(), field.getValue().deepCopy()));
       if (!merged.has("tif")) merged.put("tif", "0");
       metadataByOrderId.put(orderId, merged);
       for (String field : List.of("clOrdId", "origClOrdId")) {
@@ -108,7 +113,7 @@ public class OrderHistoryStore {
       long orderId = Long.parseLong(query);
       if (ordersById.containsKey(orderId)) ids.add(orderId);
     } catch (NumberFormatException ignored) {
-      /* Textual client IDs are normal. */
+      // Textual client IDs are normal.
     }
     return ids.stream()
         .filter(ordersById::containsKey)

@@ -397,12 +397,29 @@ public final class OrderGatewayService extends ApplicationAdapter implements Aut
       metadata.put("symbol", request.tags().get(55));
       metadata.put("side", request.tags().get(54));
       metadata.put("messageType", request.tags().get(35));
-      for (var field : Map.of(40, "ordType", 59, "tif", 38, "qty", 18, "execInst", 111, "maxFloor", 110, "minQty").entrySet())
-        if (request.tags().containsKey(field.getKey())) metadata.put(field.getValue(), request.tags().get(field.getKey()));
+      for (var field :
+          Map.of(
+                  40,
+                  "ordType",
+                  59,
+                  "tif",
+                  38,
+                  "qty",
+                  18,
+                  "execInst",
+                  111,
+                  "maxFloor",
+                  110,
+                  "minQty")
+              .entrySet())
+        if (request.tags().containsKey(field.getKey()))
+          metadata.put(field.getValue(), request.tags().get(field.getKey()));
       // FIX prices are rupees; screen history uses the same paise units as engine events.
       for (var field : Map.of(44, "price", 99, "stopPrice").entrySet())
         if (request.tags().containsKey(field.getKey()))
-          metadata.put(field.getValue(), new java.math.BigDecimal(request.tags().get(field.getKey())).movePointRight(2));
+          metadata.put(
+              field.getValue(),
+              new java.math.BigDecimal(request.tags().get(field.getKey())).movePointRight(2));
       metadata.put("rawIn", request.raw());
       metadata.put("simTimeMs", event.simTimeMs());
       record(metadata);

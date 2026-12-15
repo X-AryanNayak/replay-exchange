@@ -57,7 +57,12 @@ def launch(module, port, *arguments):
         "--add-opens",
         "java.base/jdk.internal.misc=ALL-UNNAMED",
         "-jar",
-        str(ROOT.parent / "trading/order-service/target/order-service-0.1.0-SNAPSHOT-app.jar" if module == "order-verification" else ROOT / module / "target" / f"{module}-0.1.0-SNAPSHOT{classifier}.jar"),
+        str(
+            ROOT.parent
+            / "trading/order-service/target/order-service-0.1.0-SNAPSHOT-app.jar"
+            if module == "order-verification"
+            else ROOT / module / "target" / f"{module}-0.1.0-SNAPSHOT{classifier}.jar"
+        ),
         f"--server.port={port}",
         f"--replay-exchange.config-dir={RUNTIME / 'config'}",
         f"--replay-exchange.shm-dir={RUNTIME / 'shm'}",
@@ -332,6 +337,7 @@ try:
         ),
     )
     from trading_checks import verify_trading
+
     verify_trading(request, wait, start)
     final = request(19083, "/api/verification")
     assert final["failed"] == 0 and final["waiting"] == 0

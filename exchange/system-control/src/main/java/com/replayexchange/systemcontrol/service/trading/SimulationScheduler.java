@@ -522,13 +522,25 @@ public class SimulationScheduler {
         () -> context == null ? Map.of() : Map.of("request", request, "replay", context.replay()));
   }
 
-  /** Return active instruments and clock atomically on the run owner thread for trading clients.
+  /**
+   * Return active instruments and clock atomically on the run owner thread for trading clients.
+   *
    * @return run identity, lifecycle, clock and immutable instrument metadata; no historical candles
    */
   public Object tradingContext() {
-    return invoke(() -> Map.of("runId", context == null ? "" : tradingRunId,
-        "status", statusInternal(), "instruments", context == null ? List.of() :
-        context.replay().instruments().stream().map(series -> series.instrument()).toList()));
+    return invoke(
+        () ->
+            Map.of(
+                "runId",
+                context == null ? "" : tradingRunId,
+                "status",
+                statusInternal(),
+                "instruments",
+                context == null
+                    ? List.of()
+                    : context.replay().instruments().stream()
+                        .map(series -> series.instrument())
+                        .toList()));
   }
 
   /**
@@ -646,7 +658,8 @@ public class SimulationScheduler {
         () -> {
           try {
             Files.createDirectories(exportDirectory);
-            Path file = exportDirectory.resolve("replay-exchange-report-" + UUID.randomUUID() + ".xlsx");
+            Path file =
+                exportDirectory.resolve("replay-exchange-report-" + UUID.randomUUID() + ".xlsx");
             try (var output = Files.newOutputStream(file)) {
               excelExportService.writeWorkbook(
                   output, input.replay(), input.log(), input.configuration());

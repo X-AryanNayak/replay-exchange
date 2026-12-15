@@ -1,8 +1,20 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><parent><groupId>com.replayexchange</groupId><artifactId>replay-exchange</artifactId><version>0.1.0-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent><artifactId>exchange</artifactId><packaging>pom</packaging><modules>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.replayexchange</groupId>
+    <artifactId>replay-exchange</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+  <artifactId>exchange</artifactId>
+  <packaging>pom</packaging>
+  <modules>
     <module>common</module>
     <module>system-control</module>
     <module>market-data</module>
     <module>matching-engine</module>
     <module>order-gateway</module>
     <module>order-verification</module>
-  </modules></project>
+  </modules>
+</project>

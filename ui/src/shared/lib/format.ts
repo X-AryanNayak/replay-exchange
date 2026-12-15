@@ -8,7 +8,7 @@ const timeFormatter = new Intl.DateTimeFormat("en-GB", {
 /** Render exchange time in IST without shifting the underlying UTC timestamp. */
 export const time = (timestamp: number, seconds = false) =>
   timestamp ? timeFormatter.format(timestamp).slice(0, seconds ? 8 : 5) : "—";
-/** Format rupees; callers must convert paise before passing this display helper. */
+/** Format a rupee amount after the caller converts it from paise. */
 export const money = (value?: number) =>
   value === undefined || !Number.isFinite(value)
     ? "—"
@@ -16,15 +16,16 @@ export const money = (value?: number) =>
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(value);
+/** Round to a whole number and group digits using Indian conventions. */
 export const number = (value: number) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(value);
-/** Recover the trading date in IST from an epoch value. */
 const dayFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata",
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
 });
+/** Return the trading date in IST for an epoch timestamp in milliseconds. */
 export const tradingDay = (timestamp: number) => dayFormatter.format(timestamp);
 /** Yahoo accepts completed dates in a 60-calendar-day window including today. */
 export function downloadDays(holidays: string[], now = Date.now()) {
@@ -39,6 +40,7 @@ export function downloadDays(holidays: string[], now = Date.now()) {
   }
   return days;
 }
+/** Decode the FIX order status and preserve unknown characters. */
 export const statusName = (code: number) =>
   ({
     "0": "New",
@@ -49,6 +51,7 @@ export const statusName = (code: number) =>
     "8": "Rejected",
     C: "Expired",
   })[String.fromCharCode(code)] ?? String.fromCharCode(code);
+/** Decode the FIX execution type and preserve unknown characters. */
 export const executionName = (code: number) =>
   ({
     "0": "Accepted",

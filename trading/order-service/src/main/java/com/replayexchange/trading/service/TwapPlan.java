@@ -9,6 +9,7 @@ import java.util.*;
 public final class TwapPlan {
   private TwapPlan() {}
 
+  /** Submission time in milliseconds and share quantity for one child order. */
   public record Slice(long at, long quantity) {}
 
   /** Split without rounding away shares or sending a fractional lot; shorter runs use one slice. */

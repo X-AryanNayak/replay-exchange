@@ -32,7 +32,7 @@ public final class SharedMemoryConnection implements AutoCloseable {
       try {
         acquiredLock = leaseChannel.tryLock(slot, 1, true);
       } catch (OverlappingFileLockException ignored) {
-        /* Another local mapping owns this byte. */
+        // Another local mapping owns this byte.
       }
     }
     if (acquiredLock == null) {

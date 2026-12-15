@@ -35,8 +35,13 @@ def process_inventory() -> list[dict]:
     )
     result = subprocess.run(
         ["powershell.exe", "-NoProfile", "-Command", command],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-        creationflags=HIDDEN, timeout=30, check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=HIDDEN,
+        timeout=30,
+        check=True,
     )
     data = json.loads(result.stdout or "[]")
     return data if isinstance(data, list) else [data]
@@ -58,16 +63,29 @@ def is_workspace_service(process: dict, root: Path = ROOT) -> bool:
         return False
     if int(process.get("ProcessId", 0)) == os.getpid():
         return False
-    services = ("system-control", "market-data", "matching-engine", "order-gateway", "order-verification")
+    services = (
+        "system-control",
+        "market-data",
+        "matching-engine",
+        "order-gateway",
+        "order-verification",
+    )
     if name in {"java.exe", "javaw.exe"}:
-        jars = prefix + "trading/order-service/target/order-service-" in command or any(prefix + f"exchange/{service}/target/{service}-" in command for service in services)
-        main_classes = ("com.replayexchange.systemcontrol.systemcontrolapplication",
-                        "com.replayexchange.marketdata.marketdataapplication",
-                        "com.replayexchange.matchingengine.matchingengineapplication",
-                        "com.replayexchange.ordergateway.ordergatewayapplication",
-                        "com.replayexchange.verification.orderverificationapplication",
-                        "com.replayexchange.trading.tradingapplication")
-        return ("-jar" in command and jars) or (prefix in command and any(main in command for main in main_classes))
+        jars = prefix + "trading/order-service/target/order-service-" in command or any(
+            prefix + f"exchange/{service}/target/{service}-" in command
+            for service in services
+        )
+        main_classes = (
+            "com.replayexchange.systemcontrol.systemcontrolapplication",
+            "com.replayexchange.marketdata.marketdataapplication",
+            "com.replayexchange.matchingengine.matchingengineapplication",
+            "com.replayexchange.ordergateway.ordergatewayapplication",
+            "com.replayexchange.verification.orderverificationapplication",
+            "com.replayexchange.trading.tradingapplication",
+        )
+        return ("-jar" in command and jars) or (
+            prefix in command and any(main in command for main in main_classes)
+        )
     # Python's Windows launcher may be a parent of this process. Never select the controller itself.
     markers = ("exchange/yahoo-client/", "ui/node_modules/vite/")
     return any(prefix + marker in command for marker in markers)
@@ -82,11 +100,14 @@ SERVICES = {
     "order-verification": ("Order Service", 8083),
     "ui": ("User Interface", 5173),
 }
-DASHBOARDS = ["http://127.0.0.1:5173" + route for route in
-              ("/exchange", "/fix-dashboard", "/order-dashboard", "/trace")]
+DASHBOARDS = [
+    "http://127.0.0.1:5173" + route
+    for route in ("/exchange", "/fix-dashboard", "/order-dashboard", "/trace")
+]
 
 
 def service_key(item: dict) -> str:
+    """Map a workspace process to its service identifier."""
     command = item["CommandLine"].lower().replace("-", "")
     if item["Name"].lower().startswith("python"):
         return "yahoo"
@@ -99,11 +120,13 @@ def service_key(item: dict) -> str:
 
 
 def report(key: str, pid: int | None, status: str) -> None:
+    """Print the service name, process ID, port and current status."""
     label, port = SERVICES[key]
     print(f"{label:<22} PID {pid or '-':<7} PORT {port or '-':<5} {status}", flush=True)
 
 
 def inventory() -> list[dict]:
+    """Return only service processes that belong to this checkout."""
     return [item for item in process_inventory() if is_workspace_service(item)]
 
 
@@ -126,25 +149,42 @@ def stop(*, keep_ledger: bool = False) -> None:
     for original in reversed(matches):
         pid = original["ProcessId"]
         key = service_key(original)
-        current = next((item for item in inventory() if item["ProcessId"] == pid
-                        and item.get("CreationDate") == original.get("CreationDate")), None)
+        current = next(
+            (
+                item
+                for item in inventory()
+                if item["ProcessId"] == pid
+                and item.get("CreationDate") == original.get("CreationDate")
+            ),
+            None,
+        )
         if not current:
             report(key, pid, "ALREADY STOPPED")
             continue
         try:
-            result = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
-                                    capture_output=True, text=True, creationflags=HIDDEN, timeout=20)
+            result = subprocess.run(
+                ["taskkill", "/PID", str(pid), "/T", "/F"],
+                capture_output=True,
+                text=True,
+                creationflags=HIDDEN,
+                timeout=20,
+            )
             detail = result.stderr.strip()
         except (OSError, subprocess.TimeoutExpired) as error:
             detail = str(error)
-        alive = any(item["ProcessId"] == pid and item.get("CreationDate") == original.get("CreationDate")
-                    for item in inventory())
+        alive = any(
+            item["ProcessId"] == pid
+            and item.get("CreationDate") == original.get("CreationDate")
+            for item in inventory()
+        )
         report(key, pid, f"FAILED {detail}" if alive else "STOPPED")
     survivors = inventory()
     remaining = {item["ProcessId"] for item in survivors}
     stopped = sum(item["ProcessId"] not in remaining for item in matches)
     stopped_services = present - {service_key(item) for item in survivors}
-    print(f"Stopped {len(stopped_services)} service(s) ({stopped} processes), {len(survivors)} failure(s).")
+    print(
+        f"Stopped {len(stopped_services)} service(s) ({stopped} processes), {len(survivors)} failure(s)."
+    )
     if survivors:
         raise RuntimeError("Some project services remain running. Retry stop.bat.")
     ledger = RUNTIME / "services.json"
@@ -153,7 +193,9 @@ def stop(*, keep_ledger: bool = False) -> None:
         print("REMOVED", ledger)
 
 
-def remove_generated(path: Path, root: Path = ROOT, totals: list[int] | None = None) -> None:
+def remove_generated(
+    path: Path, root: Path = ROOT, totals: list[int] | None = None
+) -> None:
     """Delete an explicitly selected generated path only after verifying checkout containment.
 
     Symlinks and junctions are refused so cleanup cannot traverse into another directory.
@@ -194,16 +236,32 @@ def cleanup(include_reports: bool = False) -> None:
         include_reports: Explicitly include exported Excel reports in the reset.
     """
     stop(keep_ledger=True)
-    targets = [ROOT / ".verification", EXCHANGE / ".verification", ROOT / "shm", EXCHANGE / "shm"]
-    if RUNTIME.is_symlink() or (hasattr(RUNTIME, "is_junction") and RUNTIME.is_junction()):
+    targets = [
+        ROOT / ".verification",
+        EXCHANGE / ".verification",
+        ROOT / "shm",
+        EXCHANGE / "shm",
+    ]
+    if RUNTIME.is_symlink() or (
+        hasattr(RUNTIME, "is_junction") and RUNTIME.is_junction()
+    ):
         raise ValueError(f"Cleanup does not follow links: {RUNTIME}")
     if RUNTIME.exists():
-        targets.extend(path for path in RUNTIME.iterdir()
-                       if include_reports or path.name.casefold() != "exports")
+        targets.extend(
+            path
+            for path in RUNTIME.iterdir()
+            if include_reports or path.name.casefold() != "exports"
+        )
     if include_reports:
         targets.extend([ROOT / "exports", EXCHANGE / "exports"])
-    for folder in [ROOT / "scripts", EXCHANGE / "integration-tests", EXCHANGE / "yahoo-client"]:
-        targets.extend(folder / name for name in ["__pycache__", ".pytest_cache", ".ruff_cache"])
+    for folder in [
+        ROOT / "scripts",
+        EXCHANGE / "integration-tests",
+        EXCHANGE / "yahoo-client",
+    ]:
+        targets.extend(
+            folder / name for name in ["__pycache__", ".pytest_cache", ".ruff_cache"]
+        )
     totals = [0, 0]
     failed = 0
     for path in targets:
@@ -216,15 +274,21 @@ def cleanup(include_reports: bool = False) -> None:
     if not include_reports:
         for folder in (ROOT, EXCHANGE, RUNTIME):
             print("PRESERVED", folder / "exports")
-    print(f"Removed {totals[0]} files, reclaimed {totals[1]:,} bytes, {failed} failure(s).")
+    print(
+        f"Removed {totals[0]} files, reclaimed {totals[1]:,} bytes, {failed} failure(s)."
+    )
     if failed:
         raise RuntimeError("Cleanup incomplete. Check the failed paths above.")
 
 
 def run_build(command: list[str], directory: Path) -> None:
     """Run a build/install command in its owning package and propagate a failed exit status."""
-    subprocess.run(command, cwd=directory, check=True,
-                   shell=os.name == "nt" and command[0].lower().endswith(".cmd"))
+    subprocess.run(
+        command,
+        cwd=directory,
+        check=True,
+        shell=os.name == "nt" and command[0].lower().endswith(".cmd"),
+    )
 
 
 def wait_ready(url: str, processes: list[subprocess.Popen], predicate=None) -> None:
@@ -244,7 +308,9 @@ def wait_ready(url: str, processes: list[subprocess.Popen], predicate=None) -> N
     raise RuntimeError(f"Readiness timed out: {url}")
 
 
-def start(no_build: bool = False, no_browser: bool = False, run_seconds: int = 0) -> None:
+def start(
+    no_build: bool = False, no_browser: bool = False, run_seconds: int = 0
+) -> None:
     """Build and start loopback-only services with isolated shared memory and persistent logs.
 
     Each child has a hidden console. The launcher returns after readiness; stop.bat owns shutdown.
@@ -261,19 +327,30 @@ def start(no_build: bool = False, no_browser: bool = False, run_seconds: int = 0
             if not no_browser:
                 open_dashboards()
             return
-        raise RuntimeError("Partial workspace detected. Run stop.bat before restarting.")
+        raise RuntimeError(
+            "Partial workspace detected. Run stop.bat before restarting."
+        )
     for port in PORTS:
         with socket.socket() as probe:
             probe.settimeout(0.5)
             if probe.connect_ex(("127.0.0.1", port)) == 0:
-                key = next((key for key, (_, value) in SERVICES.items() if value == port), "order-gateway")
+                key = next(
+                    (key for key, (_, value) in SERVICES.items() if value == port),
+                    "order-gateway",
+                )
                 report(key, None, f"FAILED - port {port} occupied")
                 print("0 services started, 1 failed preflight.")
-                raise RuntimeError(f"Port {port} is occupied. Run stop.bat before starting again.")
-    required = {name: shutil.which(name) for name in ["java", "mvn.cmd", "node", "npm.cmd"]}
+                raise RuntimeError(
+                    f"Port {port} is occupied. Run stop.bat before starting again."
+                )
+    required = {
+        name: shutil.which(name) for name in ["java", "mvn.cmd", "node", "npm.cmd"]
+    }
     if not all(required.values()):
         missing = ", ".join(name for name, path in required.items() if not path)
-        raise RuntimeError(f"Startup preflight failed. Missing from PATH: {missing}. No services started.")
+        raise RuntimeError(
+            f"Startup preflight failed. Missing from PATH: {missing}. No services started."
+        )
     python = EXCHANGE / "yahoo-client/.venv/Scripts/python.exe"
     if not no_build:
         run_build([required["mvn.cmd"], "-q", "package", "-DskipTests"], ROOT)
@@ -284,7 +361,10 @@ def start(no_build: bool = False, no_browser: bool = False, run_seconds: int = 0
     else:
         no_python_dependencies = False
     if not no_build or no_python_dependencies:
-        run_build([str(python), "-m", "pip", "install", "-r", "requirements.txt"], EXCHANGE / "yahoo-client")
+        run_build(
+            [str(python), "-m", "pip", "install", "-r", "requirements.txt"],
+            EXCHANGE / "yahoo-client",
+        )
     logs = RUNTIME / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     shared = RUNTIME / "runs" / str(time.time_ns()) / "shm"
@@ -295,6 +375,7 @@ def start(no_build: bool = False, no_browser: bool = False, run_seconds: int = 0
     ready = 0
 
     def check(url: str, predicate=None) -> None:
+        """Count the active service as ready once its health check passes."""
         nonlocal ready
         wait_ready(url, processes, predicate)
         report(active, processes[-1].pid, "READY")
@@ -306,8 +387,13 @@ def start(no_build: bool = False, no_browser: bool = False, run_seconds: int = 0
         active = name
         report(name, None, "STARTING")
         with (logs / f"{name}.log").open("w", encoding="utf-8") as output:
-            process = subprocess.Popen(command, cwd=directory, stdout=output,
-                                       stderr=subprocess.STDOUT, creationflags=HIDDEN)
+            process = subprocess.Popen(
+                command,
+                cwd=directory,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                creationflags=HIDDEN,
+            )
         processes.append(process)
         report(name, process.pid, "WAITING")
         ledger.append({"name": name, "pid": process.pid, "command": command})
@@ -316,45 +402,132 @@ def start(no_build: bool = False, no_browser: bool = False, run_seconds: int = 0
         temporary.replace(RUNTIME / "services.json")
 
     try:
-        launch("yahoo", [str(python), "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8001"], EXCHANGE / "yahoo-client")
+        launch(
+            "yahoo",
+            [
+                str(python),
+                "-m",
+                "uvicorn",
+                "main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8001",
+            ],
+            EXCHANGE / "yahoo-client",
+        )
         check("http://127.0.0.1:8001/health")
-        java = [required["java"], "--add-opens", "java.base/jdk.internal.misc=ALL-UNNAMED", "-jar"]
-        common = [f"--replay-exchange.config-dir={EXCHANGE / 'config'}",
-                  f"--replay-exchange.shm-dir={shared}", f"--replay-exchange.export-dir={RUNTIME / 'exports'}"]
-        for service, port, endpoint in [("system-control",8080,"/api/run/status"), ("market-data",8081,"/api/fix/status")]:
-            launch(service, java + [str(EXCHANGE / service / "target" / f"{service}-0.1.0-SNAPSHOT.jar")] + common, EXCHANGE)
-            check(f"http://127.0.0.1:{port}{endpoint}")
-        launch("engine", java + [str(EXCHANGE / "matching-engine/target/matching-engine-0.1.0-SNAPSHOT.jar"),
-                                 f"--config-dir={EXCHANGE / 'config'}", f"--shm-dir={shared}"], EXCHANGE)
-        check("http://127.0.0.1:8080/api/run/status", lambda data: data.get("engineReady"))
-        for service, port, endpoint, store in [
-            ("order-gateway",8084,"/api/gateway/status","fix-store-dir"),
-            ("order-verification",8083,"/api/verification","verification-store-dir"),
+        java = [
+            required["java"],
+            "--add-opens",
+            "java.base/jdk.internal.misc=ALL-UNNAMED",
+            "-jar",
+        ]
+        common = [
+            f"--replay-exchange.config-dir={EXCHANGE / 'config'}",
+            f"--replay-exchange.shm-dir={shared}",
+            f"--replay-exchange.export-dir={RUNTIME / 'exports'}",
+        ]
+        for service, port, endpoint in [
+            ("system-control", 8080, "/api/run/status"),
+            ("market-data", 8081, "/api/fix/status"),
         ]:
-            launch(service, java + [str(ROOT / "trading/order-service/target/order-service-0.1.0-SNAPSHOT-app.jar" if service == "order-verification" else EXCHANGE / service / "target" / f"{service}-0.1.0-SNAPSHOT-app.jar")] + common
-                   + [f"--replay-exchange.{store}={RUNTIME / (service + '-fix')}"], EXCHANGE)
+            launch(
+                service,
+                java
+                + [str(EXCHANGE / service / "target" / f"{service}-0.1.0-SNAPSHOT.jar")]
+                + common,
+                EXCHANGE,
+            )
             check(f"http://127.0.0.1:{port}{endpoint}")
-        launch("ui", [required["node"], str(ROOT / "ui/node_modules/vite/bin/vite.js"), "--host", "127.0.0.1"], ROOT / "ui")
+        launch(
+            "engine",
+            java
+            + [
+                str(
+                    EXCHANGE
+                    / "matching-engine/target/matching-engine-0.1.0-SNAPSHOT.jar"
+                ),
+                f"--config-dir={EXCHANGE / 'config'}",
+                f"--shm-dir={shared}",
+            ],
+            EXCHANGE,
+        )
+        check(
+            "http://127.0.0.1:8080/api/run/status", lambda data: data.get("engineReady")
+        )
+        for service, port, endpoint, store in [
+            ("order-gateway", 8084, "/api/gateway/status", "fix-store-dir"),
+            ("order-verification", 8083, "/api/verification", "verification-store-dir"),
+        ]:
+            launch(
+                service,
+                java
+                + [
+                    str(
+                        ROOT
+                        / "trading/order-service/target/order-service-0.1.0-SNAPSHOT-app.jar"
+                        if service == "order-verification"
+                        else EXCHANGE
+                        / service
+                        / "target"
+                        / f"{service}-0.1.0-SNAPSHOT-app.jar"
+                    )
+                ]
+                + common
+                + [f"--replay-exchange.{store}={RUNTIME / (service + '-fix')}"],
+                EXCHANGE,
+            )
+            check(f"http://127.0.0.1:{port}{endpoint}")
+        launch(
+            "ui",
+            [
+                required["node"],
+                str(ROOT / "ui/node_modules/vite/bin/vite.js"),
+                "--host",
+                "127.0.0.1",
+            ],
+            ROOT / "ui",
+        )
         check("http://127.0.0.1:5173/")
         print(f"{ready} services ready, 0 failed.")
         print(*DASHBOARDS, sep="\n")
-        print("Use scripts/stop.bat to stop all services, or scripts/cleanup.bat for a fresh run.")
+        print(
+            "Use scripts/stop.bat to stop all services, or scripts/cleanup.bat for a fresh run."
+        )
         if not no_browser:
             open_dashboards()
         if run_seconds:
             time.sleep(run_seconds)
             stop()
     except BaseException as error:
-        failed = [entry for entry, child in zip(ledger, processes) if child.poll() is not None]
+        failed = [
+            entry for entry, child in zip(ledger, processes) if child.poll() is not None
+        ]
         if not failed and ready < len(SERVICES):
-            failed = [{"name": active, "pid": ledger[-1]["pid"] if ledger and ledger[-1]["name"] == active else None}]
+            failed = [
+                {
+                    "name": active,
+                    "pid": ledger[-1]["pid"]
+                    if ledger and ledger[-1]["name"] == active
+                    else None,
+                }
+            ]
         for entry in failed:
-            report(entry["name"], entry["pid"], f"FAILED {error} - see {logs / (entry['name'] + '.log')}")
+            report(
+                entry["name"],
+                entry["pid"],
+                f"FAILED {error} - see {logs / (entry['name'] + '.log')}",
+            )
         print(f"{ready} reached readiness, {len(failed)} failed. Rolling back startup.")
         for process in reversed(processes):
             if process.poll() is None:
-                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                               capture_output=True, creationflags=HIDDEN, check=False)
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    capture_output=True,
+                    creationflags=HIDDEN,
+                    check=False,
+                )
         (RUNTIME / "services.json").unlink(missing_ok=True)
         raise
 

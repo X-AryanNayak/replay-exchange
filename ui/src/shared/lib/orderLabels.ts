@@ -47,6 +47,7 @@ export function engineReason(code: number, responsibility = ""): string {
     )[code] ?? `Unrecognized exchange rejection (${code})`
   );
 }
+/** Replace numeric rejection reasons with explanations from the verification steps. */
 export function readableError(
   message: string,
   steps: { reason: number; responsibility: string }[] = [],

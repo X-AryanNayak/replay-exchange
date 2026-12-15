@@ -11,8 +11,19 @@ import { useBackend } from "./shared/hooks/useBackend";
 export function App({ isPreview = false }: { isPreview?: boolean }) {
   useBackend(isPreview);
   useEffect(() => {
-    const aliases: Record<string, string> = { "/": "/exchange", "/fix": "/fix-dashboard", "/algo": "/order-dashboard", "/orders": "/order-dashboard", "/verify": "/trace" };
-    const target = location.hash === "#verify" ? "/trace" : location.hash === "#fix" ? "/fix-dashboard" : aliases[location.pathname];
+    const aliases: Record<string, string> = {
+      "/": "/exchange",
+      "/fix": "/fix-dashboard",
+      "/algo": "/order-dashboard",
+      "/orders": "/order-dashboard",
+      "/verify": "/trace",
+    };
+    const target =
+      location.hash === "#verify"
+        ? "/trace"
+        : location.hash === "#fix"
+          ? "/fix-dashboard"
+          : aliases[location.pathname];
     if (target) location.replace(target + location.search);
   }, []);
   const view =
@@ -21,11 +32,12 @@ export function App({ isPreview = false }: { isPreview?: boolean }) {
       ? "trace"
       : ["/order-dashboard", "/algo", "/orders"].includes(location.pathname)
         ? "algo"
-        : ["/fix-dashboard", "/fix"].includes(location.pathname) || location.hash === "#fix"
+        : ["/fix-dashboard", "/fix"].includes(location.pathname) ||
+            location.hash === "#fix"
           ? "fix"
           : "market";
   useEffect(() => {
-    document.title = `${{market:"Exchange",fix:"FIX Dashboard",algo:"Order Dashboard",trace:"Trace"}[view]} | Replay Exchange`;
+    document.title = `${{ market: "Exchange", fix: "FIX Dashboard", algo: "Order Dashboard", trace: "Trace" }[view]} | Replay Exchange`;
   }, [view]);
   const status = useWorkspace((state) => state.status);
   const isSetup = !status || status.state === "IDLE";

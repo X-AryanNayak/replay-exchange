@@ -39,7 +39,7 @@ export function useBackend(isPreview: boolean) {
           }
         }
       } catch {
-        /* A separate connection strip retains the last truthful state during outages. */
+        // A separate connection strip retains the last truthful state during outages.
       } finally {
         if (!isDisposed) pollTimer = setTimeout(poll, 1500);
       }
@@ -132,7 +132,7 @@ export function useBackend(isPreview: boolean) {
               fixRevision: useWorkspace.getState().fixRevision + 1,
             });
         } catch {
-          /* Invalid frames leave the last REST-backed page intact. */
+          // Invalid frames leave the last REST-backed page intact.
         }
       };
       socket.onclose = () => {

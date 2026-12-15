@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-/** Read-only FIX Dashboard stream; historical pages remain available through REST after reconnect. */
+/**
+ * Read-only FIX Dashboard stream; historical pages remain available through REST after reconnect.
+ */
 @Component
 public class FixWebSocketHandler extends TextWebSocketHandler {
   private final SocketClients socketClients;
@@ -45,7 +47,8 @@ public class FixWebSocketHandler extends TextWebSocketHandler {
    */
   @Override
   protected void handleTextMessage(WebSocketSession session, TextMessage message) {
-    socketClients.send(session.getId(), Map.of("t", "error", "detail", "FIX Dashboard is read-only"));
+    socketClients.send(
+        session.getId(), Map.of("t", "error", "detail", "FIX Dashboard is read-only"));
   }
 
   /**

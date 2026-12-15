@@ -1,4 +1,4 @@
-"""Offline contract checks; the FIX scenario suite is intentionally deferred."""
+"""Test the Yahoo client without contacting the provider."""
 
 import unittest
 from unittest.mock import patch
@@ -11,13 +11,17 @@ from fastapi import HTTPException
 
 
 class FetchContractTest(unittest.TestCase):
+    """Check provider requests and response handling with offline fixtures."""
+
     def setUp(self):
         """Isolate successful-response cache entries between provider scenarios."""
         _fetch_completed_day.cache_clear()
 
     def test_only_nse_cm_tickers_reach_provider(self):
         day = (datetime.now(IST).date() - timedelta(days=2)).isoformat()
-        with patch("fetcher._fetch_completed_day", return_value={"ok": True}) as fetch_day:
+        with patch(
+            "fetcher._fetch_completed_day", return_value={"ok": True}
+        ) as fetch_day:
             self.assertEqual(fetch_intraday("TCS.NS", day, "5m"), {"ok": True})
             for symbol in ["532540.BO", "^NSEI", "^NSEBANK"]:
                 with self.assertRaisesRegex(ValueError, "NSE CM"):

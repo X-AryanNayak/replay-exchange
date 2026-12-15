@@ -15,6 +15,7 @@ import { ComparisonChart } from "../../shared/components/Charts";
 import { InstrumentFilter } from "../../shared/components/InstrumentFilter";
 import { Button, Segmented, ConfirmEvent } from "../../shared/components/ui";
 import { calculateTrajectories } from "./trajectory";
+/** Labels and input limits for the simulation parameters. */
 export const parameterDefinitions: {
   key: keyof Parameters;
   label: string;

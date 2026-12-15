@@ -100,8 +100,8 @@ export function Badge({
 }) {
   return <span className={`badge badge-${tone}`}>{children}</span>;
 }
-/** Local failures can be cleared by their owner. Persistent service failures stay effective while hidden. */
 type ErrorNoticeProps = { message: string | null; onDismiss?: () => void };
+/** Dismiss a local error or hide a persistent service error until its message changes. */
 export function ErrorNotice({ message, onDismiss }: ErrorNoticeProps) {
   return message ? (
     <VisibleError key={message} message={message} onDismiss={onDismiss} />
